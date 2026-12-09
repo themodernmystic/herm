@@ -1,0 +1,41 @@
+[
+  {
+    "id": "pilot-offer",
+    "title": "Design a paid pilot",
+    "keywords": [
+      "offer",
+      "customer",
+      "revenue",
+      "pilot",
+      "price",
+      "sales",
+      "sell",
+      "pricing"
+    ],
+    "steps": [
+      "Choose one customer problem and define a deliverable the customer can inspect.",
+      "Enter the intended price, variable cost and fixed pilot costs to calculate contribution and break-even volume.",
+      "Record a customer's acceptance criteria, then compare the delivered result with those criteria."
+    ],
+    "source": "playbooks.json#pilot-offer"
+  },
+  {
+    "id": "delivery-check",
+    "title": "Verify a deliverable",
+    "keywords": [
+      "delivery",
+      "test",
+      "release",
+      "acceptance",
+      "ship",
+      "quality",
+      "verify"
+    ],
+    "steps": [
+      "Write down the outcome the customer expects and an example input.",
+      "Run the deliverable with that input and record the observed output.",
+      "Check the result against the acceptance criteria and record any remaining work."
+    ],
+    "source": "playbooks.json#delivery-check"
+  }
+]
