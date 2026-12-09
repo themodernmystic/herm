@@ -4,6 +4,7 @@ import sys
 from pathlib import Path
 
 from .catalog import Catalog
+from .agent import run
 from .semantic import fetch_model, rank
 
 
@@ -49,6 +50,15 @@ def main(root, catalog_path):
         action="store_true",
         help="Rank concepts with a locally cached MiniLM model.",
     )
+    agent = sub.add_parser(
+        "agent", help="Select a workflow and review an optional draft."
+    )
+    agent.add_argument("task")
+    agent.add_argument("--record", help="Draft JSON file, or - for stdin.")
+    agent.add_argument(
+        "--model", help="Route intent using an installed local Ollama GGUF model."
+    )
+    agent.add_argument("--semantic", action="store_true")
     for name in ("inspect", "example", "review"):
         child = sub.add_parser(name)
         child.add_argument("workflow_id")
@@ -71,6 +81,24 @@ def main(root, catalog_path):
                 return serve(catalog, args.semantic)
             if args.command == "find":
                 result = catalog.search(args.query, rank if args.semantic else None)
+            elif args.command == "agent":
+                record = None
+                if args.record:
+                    content = (
+                        sys.stdin.read()
+                        if args.record == "-"
+                        else Path(args.record).read_text(encoding="utf-8")
+                    )
+                    record = json.loads(content)
+                    if not isinstance(record, dict):
+                        raise ValueError("Supply a JSON object as the agent's draft.")
+                result = run(
+                    catalog,
+                    args.task,
+                    record,
+                    args.model,
+                    rank if args.semantic else None,
+                )
             elif args.command == "verify":
                 result = catalog.verify()
             elif args.command == "inspect":
@@ -86,6 +114,8 @@ def main(root, catalog_path):
                 result = catalog.review(args.workflow_id, json.loads(raw))
         print(json.dumps(result, indent=2, ensure_ascii=False))
         if args.command == "review" and not result["valid"]:
+            return 1
+        if args.command == "agent" and result.get("review", {}).get("valid") is False:
             return 1
     except (ValueError, KeyError, OSError) as err:
         parser.exit(2, str(err) + "\n")

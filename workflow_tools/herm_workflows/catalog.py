@@ -18,8 +18,13 @@ def within(root, relative):
     return target
 
 
+STOP_WORDS = set(
+    "a an and are as at be by can for from how i in is it me my of on or our that the their this to with would".split()
+)
+
+
 def words(text):
-    return set(re.findall(r"[a-z0-9]+", text.casefold()))
+    return set(re.findall(r"[a-z0-9]+", text.casefold())) - STOP_WORDS
 
 
 class Catalog:

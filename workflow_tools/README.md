@@ -8,4 +8,6 @@ By default, search uses local keyword matching. Optional semantic search require
 
 The catalogue names a project and lists workflows with an ID, title, purpose, keywords, schema path, source anchors, next steps, a synthetic example and optional conditional evidence checks. JSON and JSONC schemas are read directly from the checkout. Local validation covers the source schema and the listed evidence checks. A live application's authorization, payment and delivery states require separate evidence.
 
+Use `agent "review my delivery" --record proposed.json` to choose a workflow, inspect the required fields and review a draft in one command. With `--model <installed-ollama-model>`, an installed local GGUF model chooses from the listed workflows. The draft is validated in the Python process. The router sends the task and catalogue choices to the loopback model.
+
 Run `python -m unittest discover -s tests` from this directory to exercise the library. Dependencies and weights retain their respective upstream licenses.
