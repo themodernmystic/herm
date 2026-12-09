@@ -22,3 +22,7 @@ node agent.mjs --model YOUR_LOCAL_MODEL "Find the pilot playbook and calculate b
 The model can request a playbook lookup or a calculation using the figures you supplied. The agent returns tool observations with the answer and limits each run to five model turns and eight calls. The endpoint is fixed to the loopback address; cloud-backed models are rejected before the task is sent. Model downloads and local compute have separate hardware and licence requirements. [Ollama tool calling](https://docs.ollama.com/capabilities/tool-calling)
 
 The starter code uses the MIT licence.
+
+## Source-grounded workflows
+
+The [workflow tools](workflow_tools/README.md) give local agents a searchable catalogue, field-level draft validation and a Model Context Protocol server. Try the included example with `uv run --project workflow_tools python workflow_tools/examples/run.py verify`.

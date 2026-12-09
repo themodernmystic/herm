@@ -1,0 +1,58 @@
+{
+  "project": "Sample workshop",
+  "workflows": [
+    {
+      "id": "deliverable",
+      "title": "Review a customer deliverable",
+      "purpose": "Prepare a project handover against a buyer's acceptance criteria.",
+      "keywords": [
+        "delivery",
+        "handover",
+        "acceptance",
+        "buyer"
+      ],
+      "schema": "delivery.json",
+      "sources": [
+        {
+          "path": "README.md",
+          "anchor": "Delivery review"
+        }
+      ],
+      "steps": [
+        "Compare the deliverable with the agreed criteria.",
+        "Ask the customer to review the result."
+      ],
+      "example": {
+        "title": "Workshop notes",
+        "criteria": [
+          "Supplied as readable text"
+        ]
+      }
+    },
+    {
+      "id": "stock",
+      "title": "Review stock on hand",
+      "purpose": "Check inventory quantities before preparing a sales offer.",
+      "keywords": [
+        "inventory",
+        "stock",
+        "quantity",
+        "units"
+      ],
+      "schema": "stock.json",
+      "sources": [
+        {
+          "path": "README.md",
+          "anchor": "Inventory review"
+        }
+      ],
+      "steps": [
+        "Compare the count with an actual stocktake."
+      ],
+      "example": {
+        "sku": "EXAMPLE",
+        "units": 2
+      }
+    }
+  ]
+}
