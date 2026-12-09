@@ -73,17 +73,17 @@ class Project:
         record = {
             "project": self.catalog.project,
             "adapter_sha256": hashlib.sha256(self.adapter.read_bytes()).hexdigest(),
-            "checkout_head": None, "checkout_modified": None,
+            "checkout_head": None, "tracked_files_modified": None,
         }
         try:
             head = subprocess.run(["git", "rev-parse", "--verify", "HEAD"], cwd=self.root,
                                   capture_output=True, text=True, timeout=5)
             if head.returncode == 0:
                 record["checkout_head"] = head.stdout.strip()
-                status = subprocess.run(["git", "--no-optional-locks", "status", "--porcelain"],
+                status = subprocess.run(["git", "--no-optional-locks", "status", "--porcelain", "--untracked-files=no"],
                                         cwd=self.root, capture_output=True, text=True, timeout=8)
                 if status.returncode == 0:
-                    record["checkout_modified"] = bool(status.stdout.strip())
+                    record["tracked_files_modified"] = bool(status.stdout.strip())
         except (OSError, subprocess.TimeoutExpired):
             pass
         return record

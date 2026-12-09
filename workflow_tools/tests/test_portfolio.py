@@ -2,6 +2,7 @@ import asyncio
 import json
 import os
 import shutil
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -140,6 +141,21 @@ class PortfolioTests(unittest.TestCase):
         for bad in ("/inputs/a~2b", "/inputs/a~1b/a~0b/-1", "/inputs/unknown"):
             with self.assertRaises(ValueError):
                 bind({"$from": bad}, data)
+
+    def test_untracked_receipts_do_not_change_a_source_checkout_record(self):
+        root = self.base / "local-git"
+        shutil.copytree(self.base / "academy", root)
+        subprocess.run(["git", "init", "-q"], cwd=root, check=True)
+        subprocess.run(["git", "add", "."], cwd=root, check=True)
+        subprocess.run(["git", "-c", "user.name=Test", "-c", "user.email=test@example.invalid",
+                        "-c", "commit.gpgSign=false", "commit", "-qm", "fixture"], cwd=root, check=True)
+        project = load_projects({"work": str(root)}, self.base)["work"]
+        before = project.provenance()
+        (root / "local-receipt.json").write_text("{}")
+        self.assertEqual(before, project.provenance())
+        self.assertIs(before["tracked_files_modified"], False)
+        (root / "README.md").write_text("Changed source")
+        self.assertIs(project.provenance()["tracked_files_modified"], True)
 
     def test_receipt_is_private_and_never_replaces_an_existing_file(self):
         path = self.base / "receipt.json"
