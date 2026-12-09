@@ -26,3 +26,7 @@ The starter code uses the MIT licence.
 ## Source-grounded workflows
 
 The [workflow tools](workflow_tools/README.md) give local agents a searchable catalogue, field-level draft validation and a Model Context Protocol server. Try the included example with `uv run --project workflow_tools python workflow_tools/examples/run.py verify`.
+
+## Work across local projects
+
+The [portfolio agent](workflow_tools/PORTFOLIO.md) can find source-backed workflows across checkouts and use one product’s actual output as input to another. It supports record reviews and local document generation. A job can run with no model, or an installed Ollama model can choose among compatible project tools.
