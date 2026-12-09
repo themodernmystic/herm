@@ -41,6 +41,31 @@ A `records.json` file can look like this for products that advertise the corresp
 
 The agent matches fields against the actual tool schemas. For a record review it also checks the workflow ID against the product catalogue. A unique match runs directly. For ambiguous input, use `--model` with an installed local GGUF model, or specify an exact project and tool in a job. Model selection uses the loopback Ollama service. Source text, prices and other arguments come from the supplied records and completed steps.
 
+## Prepare and review a job invoice
+
+For a trusted product that advertises `prepare_job_invoice`, supply a completed job, its billing terms and the selected quote when the price comes from a quote. A billing job can pass the generated invoice straight into the product’s review tool. Set `billing` to the product checkout in the local project map. This example assumes the product has an `invoice-draft` workflow.
+
+~~~json
+{
+  "version": 1,
+  "steps": [
+    {"id": "draft", "project": "billing", "tool": "prepare_job_invoice", "arguments": {"$from": "/inputs/billing"}},
+    {"id": "review", "project": "billing", "tool": "review_draft", "arguments": {
+      "workflow_id": "invoice-draft", "record": {"$from": "/results/draft/invoice"}
+    }}
+  ],
+  "inputs": {"billing": {
+    "job": {"id": "repair-17", "name": "Workshop repair", "status": "completed",
+            "client_name": "Example Workshop", "created_by": "billing@example.invalid"},
+    "terms": {"source": "agreed_price", "agreed_amount": "50.00", "price_reference": "Work order 17",
+              "tax_treatment": "none", "issue_date": "2027-01-04", "due_date": "2027-01-18"},
+    "include_pdf": true
+  }}
+}
+~~~
+
+Replace the example job and terms with the contractor’s records. Run the job with `herm-portfolio --projects projects.json run billing.json --offline --output receipt.json` after installing the product’s dependencies. The private receipt records the result and its hash. The optional model routes requests locally. Preparing and reviewing this document does not issue it to a customer.
+
 ## Verify product adapters
 
 From the same checkout, this command starts each selected product’s real MCP server in turn. It checks the workflow list, source citations and schema hashes against the files on disk. It submits each catalogue example, a field that violates the schema where one is available, and a record with missing evidence for each configured check. It also verifies that every review rejects an array where an object is required.

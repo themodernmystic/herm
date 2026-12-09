@@ -41,6 +41,10 @@ if "academy" in Path(__file__).parts:
         return {"flashcards": [{"source": {"excerpt": lesson_content}}]}
 else:
     @server.tool(annotations=local)
+    def prepare_job_invoice(job: dict, terms: dict, include_pdf: bool = False) -> dict:
+        return {"invoice": {"subject": job["name"], "status": "draft"}, "currency": "AUD"}
+
+    @server.tool(annotations=local)
     def generate_campaign_kit(campaign_name: str, campaign_goal: str, source_excerpt: str = "") -> dict:
         if campaign_name == "unavailable":
             raise ValueError("The generator is unavailable.")
@@ -89,6 +93,21 @@ class PortfolioTests(unittest.TestCase):
         self.assertEqual((copy["project"], copy["tool"]), ("studio", "generate_campaign_kit"))
         self.assertEqual(copy["result"]["kit"]["email_body"], records["cards"]["lesson_content"])
         self.assertEqual(copy["result_sha256"], digest(copy["result"]))
+        self.assertEqual(receipt["pending"], [])
+
+    def test_local_billing_inputs_route_to_a_draft_and_the_result_can_be_reviewed(self):
+        records = {
+            "invoice": {"job": {"name": "Workshop repair"}, "terms": {"agreed_amount": "50.00"}},
+            "review": {"workflow_id": "deliverable", "record": {"$from": "/results/invoice/invoice"}},
+        }
+        job = job_from_records("Prepare an invoice draft for review", records)
+        job["steps"][1]["project"] = "studio"
+        receipt = asyncio.run(run_job(self.projects, job))
+        self.assertEqual(receipt["status"], "completed", receipt)
+        prepare, review = receipt["steps"]
+        self.assertEqual((prepare["project"], prepare["tool"]), ("studio", "prepare_job_invoice"))
+        self.assertEqual(prepare["result"]["invoice"]["status"], "draft")
+        self.assertTrue(review["result"]["valid"])
         self.assertEqual(receipt["pending"], [])
 
     def test_missing_evidence_stops_a_downstream_action(self):
