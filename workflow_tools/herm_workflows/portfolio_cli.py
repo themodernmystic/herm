@@ -9,6 +9,7 @@ import sys
 import tempfile
 
 from .portfolio import error_message, find_workflows, job_from_records, load_projects, run_job
+from .verification import verify_projects
 
 
 def write_new(path, data):
@@ -35,24 +36,31 @@ def main():
     agent = sub.add_parser("agent", help="Route named input records from a natural-language goal.")
     agent.add_argument("goal")
     agent.add_argument("records", type=Path, help="JSON object of named business or content records.")
+    verify = sub.add_parser("verify", help="Check each live review server against the checkout and its examples.")
     for command in (run, agent):
         command.add_argument("--model", help="Use an installed local Ollama model to select operations.")
+    for command in (run, agent, verify):
         command.add_argument("--offline", action="store_true", help="Use the existing uv dependency cache.")
         command.add_argument("--output", type=Path, help="Save the private receipt to a new file.")
     args = parser.parse_args()
     try:
         mapping = json.loads(args.projects.read_text(encoding="utf-8"))
-        projects = load_projects(mapping, args.projects.resolve().parent)
+        base = args.projects.resolve().parent
         if args.command == "find":
+            projects = load_projects(mapping, base)
             print(json.dumps(find_workflows(projects, args.query), ensure_ascii=False, indent=2))
             return 0
         if args.output and os.path.lexists(args.output):
             raise ValueError("Choose a new output file. The requested path already exists.")
-        if args.command == "agent":
-            job = job_from_records(args.goal, json.loads(args.records.read_text(encoding="utf-8")))
+        if args.command == "verify":
+            result = asyncio.run(verify_projects(mapping, base, offline=args.offline))
         else:
-            job = json.loads(args.job.read_text(encoding="utf-8"))
-        result = asyncio.run(run_job(projects, job, model=args.model, offline=args.offline))
+            projects = load_projects(mapping, base)
+            if args.command == "agent":
+                job = job_from_records(args.goal, json.loads(args.records.read_text(encoding="utf-8")))
+            else:
+                job = json.loads(args.job.read_text(encoding="utf-8"))
+            result = asyncio.run(run_job(projects, job, model=args.model, offline=args.offline))
         encoded = json.dumps(result, ensure_ascii=False, indent=2) + "\n"
         if args.output:
             write_new(args.output, encoded.encode())
