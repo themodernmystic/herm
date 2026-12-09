@@ -41,6 +41,16 @@ A `records.json` file can look like this for products that advertise the corresp
 
 The agent matches fields against the actual tool schemas. For a record review it also checks the workflow ID against the product catalogue. A unique match runs directly. For ambiguous input, use `--model` with an installed local GGUF model, or specify an exact project and tool in a job. Model selection uses the loopback Ollama service. Source text, prices and other arguments come from the supplied records and completed steps.
 
+## Verify product adapters
+
+From the same checkout, this command starts each selected product’s real MCP server in turn. It checks the workflow list, source citations and schema hashes against the files on disk. It submits each catalogue example, a field that violates the schema where one is available, and a record with missing evidence for each configured check. It also verifies that every review rejects an array where an object is required.
+
+~~~sh
+uv run --project workflow_tools --python 3.12 herm-portfolio --projects projects.json verify --output verification.json
+~~~
+
+After the dependencies are installed, add `--offline` after `uv run` and after `verify`. The private report records the checkout revision when available and the probes completed for each workflow. A failed checkout produces a nonzero exit status and a per-project error. The remaining projects are still tested. Verification exercises the three local review tools.
+
 ## Repeat a defined workflow
 
 `run job.json` accepts a version 1 document with optional `inputs` and a list of `steps`. Each step needs a unique `id`, `arguments` and either a `tool` or a routing `intent`. `project` optionally narrows the search to one alias. An `after` list can require a review to finish before a generator runs. A single-key `{"$from": "/inputs/field"}` or `{"$from": "/results/step/field"}` copies a value using JSON Pointer. Dependencies are resolved before execution. The controller detects missing and circular step references.
