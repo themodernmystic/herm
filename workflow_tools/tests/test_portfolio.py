@@ -41,6 +41,14 @@ if "academy" in Path(__file__).parts:
         return {"flashcards": [{"source": {"excerpt": lesson_content}}]}
 else:
     @server.tool(annotations=local)
+    def prepare_crystal_order(catalogue: list[dict], basket: dict, mode: str = "demo") -> dict:
+        return {"order_ref": basket["order_ref"], "mode": mode, "product_count": len(catalogue), "status": "quote"}
+
+    @server.tool(annotations=local)
+    def reserve_crystal_stock(order_ref: str) -> dict:
+        raise RuntimeError("Reservation belongs to the owner's shop session.")
+
+    @server.tool(annotations=local)
     def prepare_job_invoice(job: dict, terms: dict, include_pdf: bool = False) -> dict:
         return {"invoice": {"subject": job["name"], "status": "draft"}, "currency": "AUD"}
 
@@ -109,6 +117,18 @@ class PortfolioTests(unittest.TestCase):
         self.assertEqual(prepare["result"]["invoice"]["status"], "draft")
         self.assertTrue(review["result"]["valid"])
         self.assertEqual(receipt["pending"], [])
+
+    def test_supplied_catalogue_routes_to_a_quote_and_stock_mutation_is_excluded(self):
+        records = {"quote": {"catalogue": [{"sku": "SAMPLE"}], "basket": {"order_ref": "SAMPLE-1"}}}
+        job = job_from_records("Quote a basket from supplied stock", records)
+        receipt = asyncio.run(run_job(self.projects, job))
+        self.assertEqual(receipt["status"], "completed", receipt)
+        step, = receipt["steps"]
+        self.assertEqual((step["tool"], step["result"]["order_ref"]), ("prepare_crystal_order", "SAMPLE-1"))
+        forbidden = {"id": "stock", "project": "studio", "tool": "reserve_crystal_stock", "arguments": {"order_ref": "SAMPLE-1"}}
+        denied = asyncio.run(run_job(self.projects, {"version": 1, "steps": [forbidden]}))
+        self.assertEqual(denied["status"], "incomplete")
+        self.assertIn("does not expose", denied["steps"][0]["error"])
 
     def test_missing_evidence_stops_a_downstream_action(self):
         step = {"id": "review", "project": "learning", "tool": "review_draft",

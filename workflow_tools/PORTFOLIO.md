@@ -94,3 +94,17 @@ After the dependencies are installed, add `--offline` after `uv run` and after `
 The first adapter launch may install its declared dependencies. Add `--offline` after that installation to use the cache. At most one product adapter runs at a time. A fresh private output file is written atomically. If you omit `--output`, the complete JSON receipt goes to standard output.
 
 The receipt records which project and tool ran, the input and result hashes, and the checkout head and whether tracked files had local changes. Untracked output files do not change this record. Review findings and failed calls stop the job, leave later work pending, and return exit status 2. Local drafts can contain the author’s source material. Customer messages, payment and fulfilment actions are outside this document workflow.
+
+## Quote a retail basket
+
+A trusted product can expose `prepare_crystal_order` to quote a basket from supplied catalogue records. Pass the following input file to `herm-portfolio agent "Quote the basket" inputs.json` with the product in your project map. The sample prices and stock are demo inputs. The operation returns priced quantities, the AUD total and a quote hash. The coordinator exposes the preview only. Stock reservations and observed payments belong to the shop's local ledger.
+
+```json
+{
+  "quote": {
+    "mode": "demo",
+    "catalogue": [{"sku": "SAMPLE", "name": "Sample stone", "price": "3.10", "stock_quantity": 4}],
+    "basket": {"order_ref": "DEMO-1", "buyer_ref": "SAMPLE-BUYER", "items": [{"sku": "SAMPLE", "quantity": 2}]}
+  }
+}
+```

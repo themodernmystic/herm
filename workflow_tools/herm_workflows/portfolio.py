@@ -23,7 +23,7 @@ from .catalog import Catalog, within
 # Only document generation and local contract inspection belong in a portfolio job.
 LOCAL_OPERATIONS = {
     "find_workflows", "inspect_workflow", "review_draft",
-    "generate_lesson_flashcards", "generate_campaign_kit", "prepare_job_invoice",
+    "generate_lesson_flashcards", "generate_campaign_kit", "prepare_job_invoice", "prepare_crystal_order",
 }
 IDENTIFIER = re.compile(r"[a-z][a-z0-9_-]{0,63}\Z")
 
