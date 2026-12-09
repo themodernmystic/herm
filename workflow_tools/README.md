@@ -11,3 +11,5 @@ The catalogue names a project and lists workflows with an ID, title, purpose, ke
 Use `agent "review my delivery" --record proposed.json` to choose a workflow, inspect the required fields and review a draft in one command. With `--model <installed-ollama-model>`, an installed local GGUF model chooses from the listed workflows. The draft is validated in the Python process. The router sends the task and catalogue choices to the loopback model.
 
 Run `python -m unittest discover -s tests` from this directory to exercise the library. Dependencies and weights retain their respective upstream licenses.
+
+A product adapter can add native tools to the same stdio server by passing a local callable as `main(root, catalog_path, register_tools=register_tools)`. The callable receives the FastMCP server during startup. Registration comes from the installed adapter code. Catalog files supply only workflow data.
