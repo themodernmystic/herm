@@ -5,6 +5,8 @@ on:
     paths:
       - 'agent.mjs'
       - 'agent.test.mjs'
+      - 'pilot-quote*.mjs'
+      - 'pilot.example.json'
       - 'playbooks.json'
       - 'workflow_tools/**'
       - '.github/workflows/portfolio.yml'
@@ -13,6 +15,8 @@ on:
     paths:
       - 'agent.mjs'
       - 'agent.test.mjs'
+      - 'pilot-quote*.mjs'
+      - 'pilot.example.json'
       - 'playbooks.json'
       - 'workflow_tools/**'
       - '.github/workflows/portfolio.yml'
@@ -35,5 +39,7 @@ jobs:
       - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78
         with:
           version: '0.12.7'
-      - run: node --test agent.test.mjs
+      - run: node --test agent.test.mjs pilot-quote.test.mjs
       - run: uv run --project workflow_tools --python 3.12 python -m unittest discover -s workflow_tools/tests -v
+      - name: Check the quotation against the OASIS UBL standard
+        run: uv run --python 3.12 --with lxml==6.2.1 python workflow_tools/tests/verify_quotation_schema.py

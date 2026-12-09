@@ -1,0 +1,17 @@
+{
+  "reference": "EXAMPLE-2027-001",
+  "issueDate": "2027-01-04",
+  "validUntil": "2027-01-18",
+  "currency": "AUD",
+  "seller": "Paper Workshop (fictional)",
+  "buyer": "Harbour Books (fictional)",
+  "scope": "Two paper-making sessions for the bookshop team and one printed workshop guide.",
+  "items": [
+    { "description": "Paper-making session", "quantity": 2, "unit": "each", "unitPrice": "49.00", "unitCost": "14.25" },
+    { "description": "Printed workshop guide", "quantity": 1, "unit": "each", "unitPrice": "20.00", "unitCost": "7.40" }
+  ],
+  "taxAmount": "11.80",
+  "fixedCost": "25.00",
+  "acceptance": ["Deliver both sessions.", "Supply the printed guide with the agreed paper samples."],
+  "terms": "Fictional worked example. Dates and prices are illustrative."
+}

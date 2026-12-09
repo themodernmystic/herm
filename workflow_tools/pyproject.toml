@@ -12,6 +12,7 @@ dependencies = ["json5==0.17.3", "jsonschema==4.26.0", "rfc3339-validator==0.1.4
 
 [project.scripts]
 herm-portfolio = "herm_workflows.portfolio_cli:main"
+herm-starter-mcp = "herm_workflows.starter_mcp:main"
 
 [project.optional-dependencies]
 semantic = ["numpy==2.5.5; python_version >= '3.12'", "onnxruntime==1.32.0; python_version >= '3.12'", "tokenizers==0.23.3; python_version >= '3.12'"]
