@@ -1,0 +1,39 @@
+name: Verify local portfolio agent
+
+on:
+  pull_request:
+    paths:
+      - 'agent.mjs'
+      - 'agent.test.mjs'
+      - 'playbooks.json'
+      - 'workflow_tools/**'
+      - '.github/workflows/portfolio.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'agent.mjs'
+      - 'agent.test.mjs'
+      - 'playbooks.json'
+      - 'workflow_tools/**'
+      - '.github/workflows/portfolio.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78
+        with:
+          version: '0.12.7'
+      - run: node --test agent.test.mjs
+      - run: uv run --project workflow_tools --python 3.12 python -m unittest discover -s workflow_tools/tests -v
