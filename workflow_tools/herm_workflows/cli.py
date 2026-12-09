@@ -8,7 +8,7 @@ from .agent import run
 from .semantic import fetch_model, rank
 
 
-def serve(catalog, semantic=False):
+def serve(catalog, semantic=False, register_tools=None):
     from mcp.server.fastmcp import FastMCP
     from mcp.types import ToolAnnotations
 
@@ -35,10 +35,13 @@ def serve(catalog, semantic=False):
         """Validate a proposed JSON record and report evidence gaps. No record is saved or sent."""
         return catalog.review(workflow_id, record)
 
+    if register_tools is not None:
+        register_tools(server)
+
     server.run(transport="stdio")
 
 
-def main(root, catalog_path):
+def main(root, catalog_path, register_tools=None):
     parser = argparse.ArgumentParser(
         description="Inspect project workflows and check a proposed record locally."
     )
@@ -78,7 +81,7 @@ def main(root, catalog_path):
         else:
             catalog = Catalog(root, catalog_path)
             if args.command == "serve":
-                return serve(catalog, args.semantic)
+                return serve(catalog, args.semantic, register_tools)
             if args.command == "find":
                 result = catalog.search(args.query, rank if args.semantic else None)
             elif args.command == "agent":
